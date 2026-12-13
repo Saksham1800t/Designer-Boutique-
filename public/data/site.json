@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "settings": {
+    "name": "Designer Boutique",
+    "tagline": "Designer wear, chosen with care.",
+    "taglineHi": "हर पोशाक, दिल से चुनी हुई।",
+    "story": "Every piece in our boutique is picked by hand — for the way the fabric falls, the way the colour catches light, and the way it makes you feel when you walk in. We work closely with weavers and designers, and we stitch to your measure when you need it.\n\nCome in for a cup of chai, try a few things on, and take your time.",
+    "quote": "A good outfit should feel like it was always yours.",
+    "whatsapp": "919999999999",
+    "instagram": "designer.boutique",
+    "address": "Shop No. 12, Main Market Road, Your City",
+    "hours": "Mon – Sat · 11 am – 8 pm\nSunday by appointment",
+    "mapLink": ""
+  },
+  "slots": {
+    "hero1": {
+      "src": "swatch:hero-madder",
+      "x": 50,
+      "y": 50
+    },
+    "hero2": {
+      "src": "swatch:hero-indigo-9",
+      "x": 50,
+      "y": 50
+    },
+    "hero3": {
+      "src": "swatch:hero-green-3",
+      "x": 50,
+      "y": 50
+    },
+    "story": {
+      "src": "swatch:story-portrait-5",
+      "x": 50,
+      "y": 50
+    }
+  },
+  "categories": [
+    "Sarees",
+    "Suits",
+    "Lehengas",
+    "Kurtis",
+    "Gowns"
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "no": 1,
+      "name": "Madder Chanderi Saree",
+      "price": 6800,
+      "category": "Sarees",
+      "details": "Soft chanderi with a woven zari border. Light enough for a summer wedding.",
+      "pic": {
+        "src": "swatch:Madder Chanderi Saree-1",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": true
+    },
+    {
+      "id": "p2",
+      "no": 2,
+      "name": "Indigo Bandhani Suit",
+      "price": 4200,
+      "category": "Suits",
+      "details": "Three-piece set: hand-tied bandhani kurta, straight pants and a mul dupatta.",
+      "pic": {
+        "src": "swatch:Indigo Bandhani Suit-2",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": true
+    },
+    {
+      "id": "p3",
+      "no": 3,
+      "name": "Marigold Wedding Lehenga",
+      "price": 18500,
+      "category": "Lehengas",
+      "details": "Hand-embroidered lehenga with a contrast blouse. Made to measure in 3 weeks.",
+      "pic": {
+        "src": "swatch:Marigold Wedding Lehenga-3",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": true
+    },
+    {
+      "id": "p4",
+      "no": 4,
+      "name": "Bottle Green Kurti",
+      "price": 1650,
+      "category": "Kurtis",
+      "details": "Block-printed cotton, side pockets, easy everyday fit.",
+      "pic": {
+        "src": "swatch:Bottle Green Kurti-4",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": false
+    },
+    {
+      "id": "p5",
+      "no": 5,
+      "name": "Rani Pink Silk Saree",
+      "price": 9400,
+      "category": "Sarees",
+      "details": "Pure silk with a temple border. Fall and pico done in-house.",
+      "pic": {
+        "src": "swatch:Rani Pink Silk Saree-5",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": true,
+      "isNew": false
+    },
+    {
+      "id": "p6",
+      "no": 6,
+      "name": "Dusk Blue Gown",
+      "price": 7200,
+      "category": "Gowns",
+      "details": "Floor-length indo-western gown with a cape sleeve.",
+      "pic": {
+        "src": "swatch:Dusk Blue Gown-6",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": false
+    },
+    {
+      "id": "p7",
+      "no": 7,
+      "name": "Terracotta Anarkali",
+      "price": 5300,
+      "category": "Suits",
+      "details": "Flared anarkali with hand-done mirror work on the yoke.",
+      "pic": {
+        "src": "swatch:Terracotta Anarkali-7",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": true
+    },
+    {
+      "id": "p8",
+      "no": 8,
+      "name": "Kohl Ikat Kurti",
+      "price": 1900,
+      "category": "Kurtis",
+      "details": "Handloom ikat in earthy tones. Pairs with jeans or palazzos.",
+      "pic": {
+        "src": "swatch:Kohl Ikat Kurti-8",
+        "x": 50,
+        "y": 50
+      },
+      "visible": true,
+      "soldOut": false,
+      "isNew": false
+    }
+  ]
+}

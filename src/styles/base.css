@@ -1,0 +1,88 @@
+:root {
+  --ivory: #f4ecdd;
+  --paper: #fbf7ee;
+  --ink: #1f1712;
+  --ink-soft: #5c4e44;
+  --madder: #8e2b26;
+  --madder-deep: #6d1e1a;
+  --turmeric: #e4a11b;
+  --indigo: #222f63;
+  --indigo-deep: #161f46;
+  --line: rgba(31, 23, 18, 0.18);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+  --font-hi: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif;
+
+  --pad: clamp(1.1rem, 4.2vw, 3.25rem);
+  --max: 1360px;
+  --header-h: 68px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+/* paper grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--turmeric); color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.display { font-family: var(--font-display); font-variation-settings: 'SOFT' 100, 'WONK' 1; font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.02em; }
+.hi { font-family: var(--font-hi); }
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+
+/* ---------- signature shapes ---------- */
+.arch { border-radius: 999px 999px 0 0; overflow: hidden; background: var(--paper); }
+.arch img { width: 100%; height: 100%; object-fit: cover; }
+.stitch { border: 0; height: 0; border-top: 2.5px dashed currentColor; opacity: 0.5; }
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 0.7rem; }
+.eyebrow::before { content: ''; width: 2.4rem; border-top: 2.5px dashed currentColor; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 52px; padding: 0.75rem 1.6rem; border-radius: 999px; border: 2px solid var(--ink);
+  background: transparent; font-weight: 700; font-size: 1rem; text-decoration: none; line-height: 1.1;
+  transition: transform 0.35s var(--spring), background 0.2s, color 0.2s, box-shadow 0.3s var(--ease);
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 5px 0 var(--ink); }
+.btn:active { transform: translateY(0); box-shadow: 0 0 0 var(--ink); }
+.btn--solid { background: var(--turmeric); }
+.btn--madder { background: var(--madder); color: var(--paper); border-color: var(--madder-deep); }
+.btn--madder:hover { box-shadow: 0 5px 0 var(--madder-deep); }
+.btn svg { width: 1.2em; height: 1.2em; }
+
+/* reveal on scroll (only when JS is running) */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--d, 0s); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
