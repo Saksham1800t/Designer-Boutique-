@@ -19,14 +19,14 @@
       "y": 10
     },
     "hero2": {
-      "src": "swatch:hero-indigo-9",
-      "x": 50,
-      "y": 50
+      "src": "uploads/3d39241957ce.webp",
+      "x": 61,
+      "y": 10
     },
     "hero3": {
-      "src": "swatch:hero-green-3",
-      "x": 50,
-      "y": 50
+      "src": "uploads/c279cb5ecd4c.webp",
+      "x": 22,
+      "y": 0
     },
     "story": {
       "src": "swatch:story-portrait-5",
