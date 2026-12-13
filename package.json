@@ -11,7 +11,9 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.1.0",
     "@fontsource-variable/hanken-grotesk": "^5.1.0",
+    "@fontsource/hind": "^5.3.1",
     "@fontsource/tiro-devanagari-hindi": "^5.1.0",
+    "@fontsource/yeseva-one": "^5.3.1",
     "@supabase/supabase-js": "^2.45.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

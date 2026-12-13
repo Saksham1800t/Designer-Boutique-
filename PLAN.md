@@ -164,3 +164,6 @@ Found in the Claude plugin directory (not installed in this session, so their pr
 3. **WhatsApp number & Instagram handle?** → placeholders, editable in Admin.
 4. **Custom domain wanted?** → starts on the free `github.io` address.
 5. **Should Mom use Admin in Hindi by default?** → English default with one-tap Hindi toggle.
+
+## Design decision (chosen by the owner)
+The storefront uses the **Haveli Morning** direction: maroon, gold and marigold; a jharokha-arch hero with a 3D window that leans toward the cursor, parallax palace skyline, falling marigold petals, arch-shaped category tiles, hang-tag product cards on a brass rail, and a rotating rangoli behind the story. All photos still come from the admin (`hero1-3`, `story`, product photos). Motion lives in `src/site/motion.ts` (springs, parallax, scroll progress, tilt) and respects `prefers-reduced-motion`. Styles: `src/styles/haveli.css`.

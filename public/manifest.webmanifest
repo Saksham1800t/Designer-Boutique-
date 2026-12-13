@@ -3,7 +3,7 @@
   "short_name": "Boutique",
   "start_url": "./#/admin",
   "display": "standalone",
-  "background_color": "#F4ECDD",
-  "theme_color": "#8E2B26",
+  "background_color": "#6B1220",
+  "theme_color": "#6B1220",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
