@@ -97,7 +97,7 @@ function PublishBar() {
   const { changeCount, publish, status, statusMsg, discard } = useSite();
   const [ask, setAsk] = useState(false);
   const busy = status === 'sending' || status === 'building';
-  const msgFor = (m: string) => (m === 'BAD_TOKEN' || m === 'NO_TOKEN' || m === 'NO_ACCESS' ? t('errKey') : m === 'BUILD_FAILED' || m === 'TIMEOUT' ? t('errBuild') : m === 'Failed to fetch' ? t('errNet') : t('errGeneric'));
+  const msgFor = (m: string) => (m === 'BAD_TOKEN' || m === 'NO_TOKEN' ? t('errKey') : m === 'NO_WRITE' || m === 'NO_REPO' ? t('errPerm') : m === 'BUILD_FAILED' || m === 'TIMEOUT' ? t('errBuild') : m === 'Failed to fetch' ? t('errNet') : t('errGeneric'));
 
   if (status === 'live' && changeCount === 0) {
     return <div className="pub pub--ok" role="status"><span>{Icons.check}{t('live')}</span><a className="abtn" href="./" target="_blank" rel="noreferrer">{t('viewLive')}</a></div>;

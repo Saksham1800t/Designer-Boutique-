@@ -22,9 +22,9 @@ async function gh<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   if (res.status === 401) throw new Error('BAD_TOKEN');
-  if (res.status === 403 || res.status === 404) {
-    throw new Error('NO_ACCESS');
-  }
+  // 403 = the key is valid but not allowed to do this (usually "Contents: Read and write" missing); 404 = repo or branch not visible to the key
+  if (res.status === 403) throw new Error('NO_WRITE');
+  if (res.status === 404) throw new Error('NO_REPO');
   if (!res.ok) throw new Error(`GITHUB_${res.status}`);
   return (await res.json()) as T;
 }
@@ -37,7 +37,15 @@ export async function verifyToken(token: string): Promise<'ok' | 'bad' | 'noacce
   if (res.status === 401) return 'bad';
   if (!res.ok) return 'noaccess';
   const j = (await res.json()) as { permissions?: { push?: boolean } };
-  return j.permissions?.push ? 'ok' : 'noaccess';
+  if (!j.permissions?.push) return 'noaccess';
+  // The line above reflects the account, not the key. Really try a write: an empty, unreferenced blob is harmless
+  // and fails with 403/404 when the key lacks "Contents: Read and write".
+  const w = await fetch(`${API}/repos/${REPO}/git/blobs`, {
+    method: 'POST',
+    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: '', encoding: 'utf-8' }),
+  });
+  return w.ok ? 'ok' : 'noaccess';
 }
 
 function dataUrlToBase64(u: string) {
