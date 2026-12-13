@@ -169,7 +169,7 @@ function Detail({ list, index, setIndex, data }: { list: Product[]; index: numbe
     <dialog ref={ref} className="hv-dlg" onClose={() => setIndex(null)} onClick={(e) => e.target === ref.current && setIndex(null)} aria-label={p?.name}>
       {p && (
         <>
-          <button className="hv-dlg__close" onClick={() => setIndex(null)} aria-label="Close">×</button>
+          <button className="hv-dlg__close" onClick={() => setIndex(null)} aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           <div className="hv-dlg__grid">
             <div className="hv-dlg__img"><Photo pic={p.pic} alt={p.name} eager /></div>
             <div className="hv-dlg__body">
@@ -363,7 +363,6 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
         <div className="hv-ftr__sk hv-ftr__sk--b" aria-hidden="true" dangerouslySetInnerHTML={html(foot[1])} />
         <div className="hv-ftr__row">
           <span>© {new Date().getFullYear()} {s.name}. All rights reserved.</span>
-          <Link to="/admin">Owner login</Link>
         </div>
       </footer>
 
