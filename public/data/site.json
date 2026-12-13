@@ -14,9 +14,9 @@
   },
   "slots": {
     "hero1": {
-      "src": "swatch:hero-madder",
-      "x": 50,
-      "y": 50
+      "src": "uploads/4a42973f0e1f.webp",
+      "x": 42,
+      "y": 10
     },
     "hero2": {
       "src": "swatch:hero-indigo-9",
