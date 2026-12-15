@@ -252,3 +252,12 @@
   .hv-petals { display: none; }
   .hv-hero__mand, .hv-story__mand { transform: none; }
 }
+
+/* ---- React Bits additions ---- */
+.hv-band--curve { padding: 0; overflow: hidden; }
+.hv-band--curve .curved-loop-jacket { min-height: 0; }
+.hv-look { background: radial-gradient(ellipse at 50% 0, #8a1b2c, var(--deep) 70%); color: var(--sand); overflow: hidden; }
+.hv-h2--light { color: var(--sand); }
+.hv-h2--light em { color: var(--gold); }
+.hv-sub--light { color: rgba(246, 232, 204, 0.8); }
+.hv-look__stage { height: clamp(380px, 62vw, 620px); position: relative; }

@@ -8,6 +8,15 @@ import '@fontsource/hind/latin-600.css';
 import '@fontsource/hind/devanagari-400.css';
 import '@fontsource/hind/devanagari-600.css';
 import type { Product, SiteData } from '../data/types';
+import SplitText from '../reactbits/SplitText.jsx';
+import ShinyText from '../reactbits/ShinyText.jsx';
+import CurvedLoop from '../reactbits/CurvedLoop.jsx';
+import ClickSpark from '../reactbits/ClickSpark.jsx';
+import CircularGallery from '../reactbits/CircularGallery.jsx';
+import '../reactbits/ShinyText.css';
+import '../reactbits/CurvedLoop.css';
+import '../reactbits/CircularGallery.css';
+import { resolveSrc } from '../data/swatch';
 import { InstaIcon, Photo, WhatsAppIcon, rupees, useReveal, waLink } from './bits';
 import { ARCH_OGEE, diya, mandala, skyline } from './motifs';
 import { mountMotion } from './motion';
@@ -84,8 +93,8 @@ function Hero({ data, hasNew }: { data: SiteData; hasNew: boolean }) {
       <div className="hv-hero__mand" data-sp aria-hidden="true" dangerouslySetInnerHTML={html(mand)} />
       <div className="hv-wrap hv-hero__grid">
         <div>
-          <p className="hv-kick reveal">Boutique · हस्त-चयनित</p>
-          <h1 id="hv-h1" className="hv-h1 reveal" style={d(0.08)}>{head}{head && ' '}<em>{tail}</em></h1>
+          <p className="hv-kick reveal"><ShinyText text="Boutique · हस्त-चयनित" color="#D9A441" shineColor="#FFFFFF" speed={3} delay={1.5} /></p>
+          <h1 id="hv-h1" className="hv-h1 reveal" style={d(0.08)}>{head && <><SplitText tag="span" text={head} splitType="words" effect="rise" trigger="load" delay={90} duration={1} textAlign="left" /> </>}<em><ShinyText text={tail} color="#D9A441" shineColor="#FFF3C9" speed={3.2} delay={1} shineWidth={55} /></em></h1>
           {s.quote && <p className="hv-lead reveal" style={d(0.16)}>{s.quote}</p>}
           <div className="hv-cta reveal" style={d(0.24)}>
             <a className="hv-btn" href="#collection" data-mag onClick={(e) => { e.preventDefault(); scrollToId('collection'); }}>Browse the collection →</a>
@@ -124,8 +133,11 @@ function Hero({ data, hasNew }: { data: SiteData; hasNew: boolean }) {
 
 function Band({ cats }: { cats: string[] }) {
   if (!cats.length) return null;
-  const row = (k: string) => <div key={k} aria-hidden={k !== 'a'}>{[...cats, ...cats].map((c, i) => <span key={i}>{c}</span>)}</div>;
-  return <div className="hv-band" role="presentation"><div className="hv-marquee">{row('a')}{row('b')}</div></div>;
+  return (
+    <div className="hv-band hv-band--curve" role="presentation" aria-hidden="true">
+      <CurvedLoop marqueeText={cats.join('   ')} separator="✦" speed={1.6} curveAmount={90} fontSize={46} fontWeight={400} color="#3A0A12" separatorColor="#6B1220" interactive />
+    </div>
+  );
 }
 
 /* ---------------------------------------------------------- Piece card */
@@ -228,6 +240,28 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
     return () => { ld.remove(); };
   }, [s.name, s.tagline, s.address, s.whatsapp]);
 
+  const lookSrc = useMemo(() => visible.slice(0, 10), [visible]);
+  const [lookUrls, setLookUrls] = useState<string[]>([]);
+  useEffect(() => {
+    let dead = false;
+    // WebGL cannot read SVG patterns directly, so redraw every picture onto a canvas first.
+    Promise.all(lookSrc.map((p) => new Promise<string>((ok) => {
+      const url = new URL(resolveSrc(p.pic.src), document.baseURI).href;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+        const g = c.getContext('2d')!;
+        const r = Math.max(600 / (img.naturalWidth || 600), 800 / (img.naturalHeight || 800));
+        const w = (img.naturalWidth || 600) * r, h = (img.naturalHeight || 800) * r;
+        g.drawImage(img, (600 - w) * (p.pic.x / 100), (800 - h) * (p.pic.y / 100), w, h);
+        ok(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => ok(url);
+      img.src = url;
+    }))).then((u) => { if (!dead) setLookUrls(u); });
+    return () => { dead = true; };
+  }, [lookSrc]);
+  const lookbook = useMemo(() => (lookUrls.length === lookSrc.length ? lookSrc.map((p, i) => ({ image: lookUrls[i], text: p.name })) : []), [lookUrls, lookSrc]);
   const openFrom = (list: Product[], p: Product) => { setOpenList(list); setOpen(list.indexOf(p)); };
   const coverOf = (c: string) => visible.find((p) => p.category === c && !p.soldOut) ?? visible.find((p) => p.category === c);
   const pickCat = (c: string) => { setFilter(c); setTimeout(() => scrollToId('collection'), 30); };
@@ -240,6 +274,7 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
   const phoneNice = phone.length > 10 ? `+${phone.slice(0, phone.length - 10)} ${phone.slice(-10, -5)} ${phone.slice(-5)}` : phone;
 
   return (
+    <ClickSpark sparkColor="#D9A441" sparkSize={12} sparkRadius={34} sparkCount={10} duration={650} glow={0.5} className="hv-spark" style={{ height: 'auto' }}>
     <div className="hv" ref={root}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false"><defs><clipPath id="hvArch" clipPathUnits="objectBoundingBox"><path d={ARCH_OGEE} /></clipPath></defs></svg>
       <Header data={data} />
@@ -316,6 +351,18 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
           </div>
         </section>
 
+        {lookbook.length >= 3 && (
+          <section id="lookbook" className="hv-sec hv-look" aria-labelledby="hv-look-h">
+            <div className="hv-wrap hv-head">
+              <h2 id="hv-look-h" className="hv-h2 hv-h2--light">The <em>lookbook</em></h2>
+              <p className="hv-sub hv-sub--light">Drag, swipe or scroll sideways. Tap a piece to read about it.</p>
+            </div>
+            <div className="hv-look__stage">
+              <CircularGallery items={lookbook} bend={2.4} font="600 30px Hind" textColor="#FBF3E1" borderRadius={0.06} scrollSpeed={2} itemAspect={0.78} showTitles openOnClick={false} onItemClick={(_: unknown, i: number) => openFrom(visible, lookSrc[i])} />
+            </div>
+          </section>
+        )}
+
         <section id="story" className="hv-sec hv-story" aria-labelledby="story-h" data-sp>
           <div className="hv-story__mand" aria-hidden="true" dangerouslySetInnerHTML={html(mand2)} />
           <div className="hv-wrap hv-story__grid">
@@ -375,5 +422,6 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
         </div>
       )}
     </div>
+    </ClickSpark>
   );
 }
