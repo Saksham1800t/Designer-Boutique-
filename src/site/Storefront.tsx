@@ -128,6 +128,45 @@ function Band({ cats }: { cats: string[] }) {
   return <div className="hv-band" role="presentation"><div className="hv-marquee">{row('a')}{row('b')}</div></div>;
 }
 
+/* ---------------------------------------------------------- Find & sort helpers */
+type Sort = 'featured' | 'new' | 'low' | 'high';
+type Band = 'any' | 'u3' | 'm' | 'o8';
+const BANDS: { id: Band; label: string; test: (n: number) => boolean }[] = [
+  { id: 'any', label: 'Any price', test: () => true },
+  { id: 'u3', label: 'Under ₹3,000', test: (n) => n < 3000 },
+  { id: 'm', label: '₹3,000 – ₹8,000', test: (n) => n >= 3000 && n <= 8000 },
+  { id: 'o8', label: 'Above ₹8,000', test: (n) => n > 8000 },
+];
+interface Filters { cat: string; band: Band; q: string; avail: boolean }
+function passes(p: Product, f: Filters) {
+  if (f.cat !== 'All' && p.category !== f.cat) return false;
+  if (f.avail && p.soldOut) return false;
+  if (f.band !== 'any') {
+    if (p.price == null) return false;
+    if (!BANDS.find((b) => b.id === f.band)!.test(p.price)) return false;
+  }
+  const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length) {
+    const hay = `${p.name} ${p.category} ${p.details}`.toLowerCase();
+    if (!words.every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+function sortPieces(list: Product[], sort: Sort) {
+  const arr = [...list];
+  const byPrice = (a: Product, b: Product, dir: 1 | -1) => (a.price == null ? 1 : b.price == null ? -1 : (a.price - b.price) * dir);
+  arr.sort((a, b) => {
+    if (a.soldOut !== b.soldOut) return a.soldOut ? 1 : -1; // pieces you can still buy come first
+    if (sort === 'low') return byPrice(a, b, 1);
+    if (sort === 'high') return byPrice(a, b, -1);
+    if (sort === 'new') return Number(b.isNew) - Number(a.isNew) || b.no - a.no;
+    return 0; // featured: the owner's own order
+  });
+  return arr;
+}
+const GridIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg>;
+const ListIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2" /><rect x="3" y="10" width="18" height="4" rx="2" /><rect x="3" y="16" width="18" height="4" rx="2" /></svg>;
+
 /* ---------------------------------------------------------- Piece card */
 function Piece({ p, onOpen }: { p: Product; onOpen: () => void }) {
   return (
@@ -139,6 +178,7 @@ function Piece({ p, onOpen }: { p: Product; onOpen: () => void }) {
         <span className="hv-piece__name">{p.name}</span>
         {p.price != null && <span className="hv-piece__price">{rupees(p.price)}</span>}
       </span>
+      <span className="hv-piece__cat">{p.category}{p.soldOut ? ' · Sold' : ' · Available'}</span>
       <span className="hv-piece__no">No. {String(p.no).padStart(3, '0')}</span>
       <span className="hv-glare" />
     </button>
@@ -211,13 +251,32 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
   const visible = useMemo(() => data.products.filter((p) => p.visible), [data.products]);
   const cats = useMemo(() => data.categories.filter((c) => visible.some((p) => p.category === c)), [data.categories, visible]);
   const [filter, setFilter] = useState<string>('All');
-  const shown = useMemo(() => (filter === 'All' ? visible : visible.filter((p) => p.category === filter)), [visible, filter]);
+  const [sort, setSort] = useState<Sort>('featured');
+  const [band, setBand] = useState<Band>('any');
+  const [query, setQuery] = useState('');
+  const [avail, setAvail] = useState(false);
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const f: Filters = { cat: filter, band, q: query, avail };
+  const shown = useMemo(() => sortPieces(visible.filter((p) => passes(p, f)), sort), [visible, filter, band, query, avail, sort]); // eslint-disable-line react-hooks/exhaustive-deps
+  const countCat = (c: string) => visible.filter((p) => passes(p, { ...f, cat: c })).length;
+  const bandsShown = BANDS.filter((b) => b.id === 'any' || visible.some((p) => p.price != null && b.test(p.price)));
+  const countBand = (b: Band) => visible.filter((p) => passes(p, { ...f, band: b })).length;
+  const filtered = filter !== 'All' || band !== 'any' || query.trim() !== '' || avail;
+  const clearAll = () => { setFilter('All'); setBand('any'); setQuery(''); setAvail(false); };
   const arrivals = useMemo(() => visible.filter((p) => p.isNew && !p.soldOut), [visible]);
   const [open, setOpen] = useState<number | null>(null);
   const [openList, setOpenList] = useState<Product[]>([]);
-  useReveal(shown.length + filter);
+  useReveal(shown.map((p) => p.id).join() + view);
 
   useEffect(() => { if (root.current) return mountMotion(root.current); }, []);
+  const fab = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    // Fade the floating WhatsApp button while scrolling so it never hides a price
+    let t = 0;
+    const on = () => { fab.current?.classList.add('is-quiet'); window.clearTimeout(t); t = window.setTimeout(() => fab.current?.classList.remove('is-quiet'), 700); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); window.clearTimeout(t); };
+  }, []);
   useEffect(() => { if (filter !== 'All' && !cats.includes(filter)) setFilter('All'); }, [cats, filter]);
   useEffect(() => {
     document.title = `${s.name} — ${s.tagline}`;
@@ -291,24 +350,77 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
           <div className="hv-wrap">
             <div className="hv-head">
               <h2 id="col-h" className="hv-h2 reveal">The <em>collection</em></h2>
-              <p className="hv-sub reveal" style={d(0.08)}>{shown.length} {shown.length === 1 ? 'piece' : 'pieces'}</p>
+              <p className="hv-sub reveal" style={d(0.08)}>{visible.length} {visible.length === 1 ? 'piece' : 'pieces'}, each one hand-picked.</p>
             </div>
-            {cats.length > 1 && (
-              <div className="hv-chips reveal" role="group" aria-label="Filter by category">
-                {['All', ...cats].map((c) => (
-                  <button key={c} className="hv-chipbtn" aria-pressed={filter === c} onClick={() => setFilter(c)}>
-                    {c} <small>{c === 'All' ? visible.length : visible.filter((p) => p.category === c).length}</small>
-                  </button>
-                ))}
+            {visible.length > 0 && (
+              <div className="hv-find">
+                <div className="hv-find__top">
+                  <label className="hv-search">
+                    <span className="sr">Search the collection</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search saree, lehenga, colour…" enterKeyHint="search" autoComplete="off" />
+                  </label>
+                  <div className="hv-seg" role="group" aria-label="Layout">
+                    <button aria-pressed={view === 'grid'} onClick={() => setView('grid')} aria-label="Grid view"><GridIcon /></button>
+                    <button aria-pressed={view === 'list'} onClick={() => setView('list')} aria-label="List view"><ListIcon /></button>
+                  </div>
+                </div>
+                {cats.length > 1 && (
+                  <div className="hv-chips" role="group" aria-label="Filter by category">
+                    {['All', ...cats].map((c) => (
+                      <button key={c} className="hv-chipbtn" aria-pressed={filter === c} onClick={() => setFilter(c)}>
+                        {c} <small>{countCat(c)}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="hv-find__row">
+                  {bandsShown.length > 2 && (
+                    <div className="hv-chips hv-chips--price" role="group" aria-label="Filter by price">
+                      {bandsShown.map((bd) => (
+                        <button key={bd.id} className="hv-chipbtn hv-chipbtn--sm" aria-pressed={band === bd.id} onClick={() => setBand(bd.id)}>
+                          {bd.label} {bd.id !== 'any' && <small>{countBand(bd.id)}</small>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="hv-find__ctrl">
+                    <label className="hv-switch">
+                      <input type="checkbox" checked={avail} onChange={(e) => setAvail(e.target.checked)} />
+                      <span>Available only</span>
+                    </label>
+                    <label className="hv-sort">
+                      <span className="hv-sort__l">Sort</span>
+                      <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                        <option value="featured">Featured</option>
+                        <option value="new">Newest first</option>
+                        <option value="low">Price: low to high</option>
+                        <option value="high">Price: high to low</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <p className="hv-summary" role="status" aria-live="polite">
+                  <span>Showing <b>{shown.length}</b> of {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}</span>
+                  {filtered && <button className="hv-clear" onClick={clearAll}>Clear filters</button>}
+                </p>
               </div>
             )}
             {shown.length ? (
-              <div className="hv-grid">
+              <div className={`hv-grid ${view === 'list' ? 'hv-grid--list' : ''}`}>
                 {shown.map((p, i) => (
-                  <div key={p.id} className="hv-card reveal" style={d((i % 3) * 0.07)} data-tilt="6">
+                  <div key={p.id} className="hv-card reveal" style={d((i % 3) * 0.07)} data-tilt={view === 'list' ? undefined : '6'}>
                     <Piece p={p} onOpen={() => openFrom(shown, p)} />
                   </div>
                 ))}
+              </div>
+            ) : visible.length ? (
+              <div className="hv-empty">
+                <p>No piece matches that yet.</p>
+                <div className="hv-empty__act">
+                  <button className="hv-btn hv-btn--outline" onClick={clearAll}>Show everything</button>
+                  <a className="hv-btn" target="_blank" rel="noreferrer" href={waLink(s.whatsapp, `Hi ${s.name}! I am looking for ${query.trim() || (filter !== 'All' ? filter : 'something special')}. Do you have it?`)}><WhatsAppIcon /> Ask us on WhatsApp</a>
+                </div>
               </div>
             ) : (
               <p className="hv-empty">New pieces are being hung up. Check back very soon.</p>
@@ -366,7 +478,7 @@ export default function Storefront({ data, preview }: { data: SiteData; preview?
         </div>
       </footer>
 
-      <a className="hv-fab" href={waLink(s.whatsapp, `Hi ${s.name}! I'd like to know more.`)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><WhatsAppIcon /></a>
+      <a ref={fab} className="hv-fab" href={waLink(s.whatsapp, `Hi ${s.name}! I'd like to know more.`)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><WhatsAppIcon /></a>
       <Detail list={openList} index={open} setIndex={setOpen} data={data} />
       {preview && (
         <div className="previewbar">
